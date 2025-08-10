@@ -10,49 +10,40 @@
 
 <body class="flex bg-gradient-to-br from-gray-800 to-gray-900 items-center justify-center min-h-screen">
     <div class="text-center p-8 max-w-3xl mx-auto flex flex-col items-center gap-6">
-        <!-- Icon -->
-        <div class="flex justify-center">
-            <img src="https://cdn-icons-png.flaticon.com/512/1827/1827370.png" alt="Bell icon"
-                class="h-20 mb-6 animate-bounce" />
-        </div>
+        <img src="https://cdn-icons-png.flaticon.com/512/1827/1827370.png" alt="Bell icon"
+            class="h-20 mb-6 animate-bounce" />
+        <h1 class="text-4xl font-bold text-white">Notification Push System</h1>
+        <p class="text-gray-300">Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
 
-        <!-- Title -->
-        <h1 class="text-4xl font-bold text-white mb-2">Notification Push System</h1>
-        <p class="text-gray-300 mb-6">Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-
-        <!-- Permission Status -->
         <div id="status" class="px-4 py-2 rounded-full text-sm font-medium bg-gray-700 text-gray-300 shadow-md">
             Checking permission...
         </div>
 
-        <!-- Buttons -->
         <div class="flex gap-4 mt-4">
             <button onclick="requestPermission()"
-                class="text-lg font-semibold px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl text-white hover:from-indigo-700 hover:to-purple-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-opacity-50 transition-all shadow-md hover:shadow-lg">
+                class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl text-white font-semibold">
                 Enable Notifications
             </button>
             <button onclick="sendTestNotification()"
-                class="text-lg font-semibold px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl text-white hover:from-green-700 hover:to-emerald-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-opacity-50 transition-all shadow-md hover:shadow-lg">
+                class="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl text-white font-semibold">
                 Send Test
             </button>
         </div>
 
-        <!-- Custom Notification Form -->
-        <div class="mt-6 bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-md">
+        <div class="mt-6 bg-gray-800 p-6 rounded-lg w-full max-w-md">
             <h2 class="text-xl font-semibold text-white mb-4">Custom Notification</h2>
             <input id="customTitle" type="text" placeholder="Title"
-                class="w-full mb-3 px-4 py-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                class="w-full mb-3 px-4 py-2 rounded bg-gray-700 text-white">
             <input id="customBody" type="text" placeholder="Message"
-                class="w-full mb-3 px-4 py-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                class="w-full mb-3 px-4 py-2 rounded bg-gray-700 text-white">
             <input id="customIcon" type="text" placeholder="Icon URL (optional)"
-                class="w-full mb-4 px-4 py-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                class="w-full mb-4 px-4 py-2 rounded bg-gray-700 text-white">
             <button onclick="sendCustomNotification()"
-                class="w-full px-4 py-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg font-semibold hover:from-pink-600 hover:to-rose-600 active:scale-95 transition-all">
+                class="w-full px-4 py-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg font-semibold">
                 Send Custom Notification
             </button>
         </div>
 
-        <!-- Log -->
         <div class="mt-8 w-full max-w-md text-left">
             <h2 class="text-lg font-semibold text-white mb-2">Notification Log</h2>
             <ul id="log"
@@ -62,26 +53,25 @@
         </div>
     </div>
 
-    <script src="sw.js"></script>
     <script>
         const statusEl = document.getElementById("status");
         const logEl = document.getElementById("log");
 
         function updateStatus() {
             if (!("Notification" in window)) {
-                statusEl.textContent = "❌ Not supported in this browser";
+                statusEl.textContent = "❌ Not supported";
                 statusEl.classList.replace("bg-gray-700", "bg-red-700");
                 return;
             }
-            let permission = Notification.permission;
-            if (permission === "granted") {
-                statusEl.textContent = "✅ Notifications Enabled";
+            let p = Notification.permission;
+            if (p === "granted") {
+                statusEl.textContent = "✅ Enabled";
                 statusEl.classList.replace("bg-gray-700", "bg-green-700");
-            } else if (permission === "denied") {
-                statusEl.textContent = "❌ Notifications Blocked";
+            } else if (p === "denied") {
+                statusEl.textContent = "❌ Blocked";
                 statusEl.classList.replace("bg-gray-700", "bg-red-700");
             } else {
-                statusEl.textContent = "⚠️ Permission not requested";
+                statusEl.textContent = "⚠️ Not requested";
                 statusEl.classList.replace("bg-gray-700", "bg-yellow-700");
             }
         }
@@ -99,109 +89,38 @@
             Notification.requestPermission().then(updateStatus);
         }
 
-        // ---------- ORIGINAL functions kept but we will override them with SW-based versions later ----------
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                logMessage('Service Worker registered');
+            });
+        }
+
         function sendTestNotification() {
-            if (Notification.permission === "granted") {
-                new Notification("Test Notification", {
-                    body: "This is a sample notification",
-                    icon: "https://cdn-icons-png.flaticon.com/512/1827/1827370.png"
+            if (Notification.permission === 'granted') {
+                navigator.serviceWorker.ready.then(reg => {
+                    reg.showNotification('Test Notification', {
+                        body: 'Sample notification',
+                        icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png',
+                        badge: 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png',
+                        vibrate: [200, 100, 200]
+                    });
+                    logMessage('Sent test notification');
                 });
-                logMessage("Sent test notification");
-            } else {
-                alert("Please enable notifications first.");
             }
         }
 
         function sendCustomNotification() {
-            if (Notification.permission !== "granted") {
-                alert("Enable notifications first.");
-                return;
-            }
-            let title = document.getElementById("customTitle").value || "Custom Notification";
-            let body = document.getElementById("customBody").value || "No message provided";
-            let icon = document.getElementById("customIcon").value || "https://cdn-icons-png.flaticon.com/512/1827/1827370.png";
-
-            new Notification(title, { body, icon });
-            logMessage(`Sent custom notification: "${title}"`);
+            if (Notification.permission !== 'granted') return;
+            let title = document.getElementById('customTitle').value || 'Custom Notification';
+            let body = document.getElementById('customBody').value || 'No message';
+            let icon = document.getElementById('customIcon').value || 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png';
+            navigator.serviceWorker.ready.then(reg => {
+                reg.showNotification(title, { body, icon, badge: icon, vibrate: [100, 50, 100] });
+                logMessage(`Sent custom notification: "${title}"`);
+            });
         }
 
         updateStatus();
-
-        // ------------------- ENHANCEMENT: register Service Worker & override sending via SW -------------------
-        // register service worker (file sw.js must be in same folder)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').then(reg => {
-                console.log('Service Worker registered:', reg);
-                logMessage('Service Worker registered');
-            }).catch(err => {
-                console.error('Service Worker registration failed:', err);
-                logMessage('Service Worker registration failed: ' + err);
-            });
-        } else {
-            console.warn('Service Worker not supported');
-            logMessage('Service Worker not supported in this browser');
-        }
-
-        // override functions to use ServiceWorkerRegistration.showNotification if possible
-        // these functions keep the same names so your buttons don't need change
-        function sendTestNotification() {
-            if (Notification.permission === 'granted' && 'serviceWorker' in navigator) {
-                navigator.serviceWorker.ready.then(reg => {
-                    reg.showNotification('Test Notification', {
-                        body: 'This is a sample notification (system tray)',
-                        icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png',
-                        badge: 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png',
-                        vibrate: [200, 100, 200],
-                        tag: 'test-notif',
-                        data: { url: '/' }
-                    });
-                    logMessage('Sent test notification via Service Worker');
-                }).catch(err => {
-                    console.error('showNotification error', err);
-                    logMessage('showNotification error: ' + err);
-                });
-            } else if (Notification.permission === 'granted') {
-                // fallback to page Notification if SW not available
-                new Notification('Test Notification', {
-                    body: 'This is a sample notification',
-                    icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png'
-                });
-                logMessage('Sent test notification (fallback Notification())');
-            } else {
-                alert('Please enable notifications first.');
-            }
-        }
-
-        function sendCustomNotification() {
-            if (Notification.permission !== 'granted') {
-                alert('Enable notifications first.');
-                return;
-            }
-            let title = document.getElementById('customTitle').value || 'Custom Notification';
-            let body = document.getElementById('customBody').value || 'No message provided';
-            let icon = document.getElementById('customIcon').value || 'https://cdn-icons-png.flaticon.com/512/1827/1827370.png';
-
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.ready.then(reg => {
-                    reg.showNotification(title, {
-                        body,
-                        icon,
-                        badge: icon,
-                        vibrate: [100, 50, 100],
-                        tag: 'custom-notif',
-                        data: { url: '/', title, body }
-                    });
-                    logMessage(`Sent custom notification via Service Worker: "${title}"`);
-                }).catch(err => {
-                    console.error('showNotification error', err);
-                    logMessage('showNotification error: ' + err);
-                });
-            } else {
-                // fallback
-                new Notification(title, { body, icon });
-                logMessage(`Sent custom notification (fallback): "${title}"`);
-            }
-        }
     </script>
 </body>
 
