@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Notification Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="flex bg-gradient-to-br from-gray-800 to-gray-900 items-center justify-center min-h-screen">
+    <div class="text-center p-8 max-w-3xl mx-auto flex flex-col items-center gap-6">
+        <!-- Icon -->
+        <div class="flex justify-center">
+            <img src="https://cdn-icons-png.flaticon.com/512/1827/1827370.png" alt="Bell icon"
+                class="h-20 mb-6 animate-bounce" />
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-4xl font-bold text-white mb-2">Notification Center</h1>
+        <p class="text-gray-300 mb-6">Manage and test your browser notifications easily</p>
+
+        <!-- Permission Status -->
+        <div id="status" class="px-4 py-2 rounded-full text-sm font-medium bg-gray-700 text-gray-300 shadow-md">
+            Checking permission...
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-4 mt-4">
+            <button onclick="requestPermission()"
+                class="text-lg font-semibold px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl text-white hover:from-indigo-700 hover:to-purple-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-opacity-50 transition-all shadow-md hover:shadow-lg">
+                Enable Notifications
+            </button>
+            <button onclick="sendTestNotification()"
+                class="text-lg font-semibold px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl text-white hover:from-green-700 hover:to-emerald-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-opacity-50 transition-all shadow-md hover:shadow-lg">
+                Send Test
+            </button>
+        </div>
+
+        <!-- Custom Notification Form -->
+        <div class="mt-6 bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-md">
+            <h2 class="text-xl font-semibold text-white mb-4">Custom Notification</h2>
+            <input id="customTitle" type="text" placeholder="Title"
+                class="w-full mb-3 px-4 py-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input id="customBody" type="text" placeholder="Message"
+                class="w-full mb-3 px-4 py-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input id="customIcon" type="text" placeholder="Icon URL (optional)"
+                class="w-full mb-4 px-4 py-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="sendCustomNotification()"
+                class="w-full px-4 py-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg font-semibold hover:from-pink-600 hover:to-rose-600 active:scale-95 transition-all">
+                Send Custom Notification
+            </button>
+        </div>
+
+        <!-- Log -->
+        <div class="mt-8 w-full max-w-md text-left">
+            <h2 class="text-lg font-semibold text-white mb-2">Notification Log</h2>
+            <ul id="log"
+                class="text-sm text-gray-300 space-y-1 bg-gray-800 p-4 rounded-lg shadow-inner h-40 overflow-y-auto">
+                <li>No notifications yet...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const statusEl = document.getElementById("status");
+        const logEl = document.getElementById("log");
+
+        function updateStatus() {
+            if (!("Notification" in window)) {
+                statusEl.textContent = "❌ Not supported in this browser";
+                statusEl.classList.replace("bg-gray-700", "bg-red-700");
+                return;
+            }
+            let permission = Notification.permission;
+            if (permission === "granted") {
+                statusEl.textContent = "✅ Notifications Enabled";
+                statusEl.classList.replace("bg-gray-700", "bg-green-700");
+            } else if (permission === "denied") {
+                statusEl.textContent = "❌ Notifications Blocked";
+                statusEl.classList.replace("bg-gray-700", "bg-red-700");
+            } else {
+                statusEl.textContent = "⚠️ Permission not requested";
+                statusEl.classList.replace("bg-gray-700", "bg-yellow-700");
+            }
+        }
+
+        function logMessage(msg) {
+            if (logEl.children[0]?.textContent === "No notifications yet...") {
+                logEl.innerHTML = "";
+            }
+            const li = document.createElement("li");
+            li.textContent = new Date().toLocaleTimeString() + " - " + msg;
+            logEl.appendChild(li);
+        }
+
+        function requestPermission() {
+            Notification.requestPermission().then(updateStatus);
+        }
+
+        function sendTestNotification() {
+            if (Notification.permission === "granted") {
+                new Notification("Test Notification", {
+                    body: "This is a sample notification",
+                    icon: "https://cdn-icons-png.flaticon.com/512/1827/1827370.png"
+                });
+                logMessage("Sent test notification");
+            } else {
+                alert("Please enable notifications first.");
+            }
+        }
+
+        function sendCustomNotification() {
+            if (Notification.permission !== "granted") {
+                alert("Enable notifications first.");
+                return;
+            }
+            let title = document.getElementById("customTitle").value || "Custom Notification";
+            let body = document.getElementById("customBody").value || "No message provided";
+            let icon = document.getElementById("customIcon").value || "https://cdn-icons-png.flaticon.com/512/1827/1827370.png";
+
+            new Notification(title, { body, icon });
+            logMessage(`Sent custom notification: "${title}"`);
+        }
+
+        updateStatus();
+    </script>
+</body>
+
+</html>
